@@ -1,0 +1,20 @@
+cmake_minimum_required(VERSION 3.14)
+project(graph)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+add_library(${PROJECT_NAME}_lib
+    src/template.cxx
+)
+
+target_include_directories(${PROJECT_NAME}_lib
+  PUBLIC
+    include/
+)
+
+option(BUILD_TESTS "Build project tests" ON)
+if(BUILD_TESTS)
+  enable_testing()
+  add_subdirectory(tests)
+endif()

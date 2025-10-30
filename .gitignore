@@ -1,0 +1,11 @@
+*.swp
+.build
+.cache
+.build/
+.env
+
+.ycm_extra_conf.py
+gtest.cc
+gtest_main.cc
+compile_commands.json
+doc/example_cmake_flags.txt
