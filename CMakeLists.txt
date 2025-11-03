@@ -5,7 +5,12 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_library(${PROJECT_NAME}_lib
-    src/template.cxx
+  src/components/edge.cxx
+  src/components/vertice.cxx
+  src/components/matrix_adjacency.cxx
+  src/components/matrix_incidence.cxx
+  src/utils/graph_loader.cxx
+  src/graph.cxx
 )
 
 target_include_directories(${PROJECT_NAME}_lib
