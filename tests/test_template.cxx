@@ -1,7 +1,5 @@
 #include <gtest/gtest.h>
 
-#include "template.h"
-
 // basic test example
 TEST(SampleTest, AssertionTrue) {
     ASSERT_TRUE(true);
