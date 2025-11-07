@@ -2,7 +2,7 @@ find_package(GTest REQUIRED)
 include(GoogleTest)
 
 add_executable(test_${PROJECT_NAME}
-  test_template.cxx
+  utils/loader/test_graph_loader.cxx
 )
 
 target_link_libraries(test_${PROJECT_NAME}
