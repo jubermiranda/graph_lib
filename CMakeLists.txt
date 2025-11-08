@@ -18,6 +18,16 @@ target_include_directories(${PROJECT_NAME}_lib
     include/
 )
 
+# CLI executable
+add_executable(${PROJECT_NAME}
+  src/main.cxx
+)
+
+target_link_libraries(${PROJECT_NAME}
+  PRIVATE
+    ${PROJECT_NAME}_lib
+)
+
 option(BUILD_TESTS "Build project tests" ON)
 if(BUILD_TESTS)
   enable_testing()

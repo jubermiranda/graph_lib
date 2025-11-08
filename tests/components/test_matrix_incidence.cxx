@@ -18,6 +18,10 @@ const string valid_directed_file_in =
     (test_data_dir / "valid_input_graph_directed.txt").string();
 const string valid_undirected_file_in =
     (test_data_dir / "valid_input_graph_undirected.txt").string();
+const string heavy_directed_file_in =
+    (test_data_dir / "heavy_valid_input_graph_directed.txt").string();
+const string heavy_undirected_file_in =
+    (test_data_dir / "heavy_valid_input_graph_undirected.txt").string();
 } // namespace
 
 class IncidenceMtrTestFixture : public ::testing::Test {
@@ -45,6 +49,44 @@ TEST_F(IncidenceMtrTestFixture, OperatorOutWorksForDirectedGraphs) {
   EXPECT_EQ(expected, stream.str());
 }
 
+TEST_F(IncidenceMtrTestFixture, OperatorOutWorksForDirectedGraphsWithHeavyInput) {
+  ASSERT_NO_THROW(loader.reload_from_file(heavy_directed_file_in));
+  graph_lib::IncidenceMtr incidence(loader.graph());
+
+  std::ostringstream stream;
+  stream << incidence;
+
+  const std::string expected =
+      "Incidence Matrix: \n"
+      "[1][1][0][1][-1][0][0][0][1][-1][0]\n"
+      "[-1][0][-1][0][0][1][0][0][0][0][0]\n"
+      "[0][0][1][-1][1][0][0][1][0][0][-1]\n"
+      "[0][-1][0][0][0][-1][-1][0][0][0][1]\n"
+      "[0][0][0][0][0][0][1][-1][-1][1][0]\n"
+      "---------\n";
+
+  EXPECT_EQ(expected, stream.str());
+}
+
+TEST_F(IncidenceMtrTestFixture, OperatorOutWorksForNonDirectedGraphsWithHeavyInput) {
+  ASSERT_NO_THROW(loader.reload_from_file(heavy_undirected_file_in));
+  graph_lib::IncidenceMtr incidence(loader.graph());
+
+  std::ostringstream stream;
+  stream << incidence;
+
+  const std::string expected =
+      "Incidence Matrix: \n"
+      "[1][1][0][0][0][0][0][0]\n"
+      "[1][0][1][0][0][0][1][0]\n"
+      "[0][1][0][1][1][0][0][0]\n"
+      "[0][0][1][1][0][0][0][1]\n"
+      "[0][0][0][0][1][1][0][0]\n"
+      "[0][0][0][0][0][1][1][1]\n"
+      "---------\n";
+
+  EXPECT_EQ(expected, stream.str());
+}
 TEST_F(IncidenceMtrTestFixture, OperatorOutWorksForNonDirectedGraphs) {
   ASSERT_NO_THROW(loader.reload_from_file(valid_undirected_file_in));
   graph_lib::IncidenceMtr incidence(loader.graph());

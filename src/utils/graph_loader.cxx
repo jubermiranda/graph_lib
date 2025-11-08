@@ -23,6 +23,7 @@ GraphLoader::~GraphLoader()
 GraphLoader::GraphLoader() : m_graph(nullptr) {}
 
 GraphLoader::GraphLoader(std::string file_path)
+  : m_graph(nullptr)
 {
   reload_from_file(file_path);
 }

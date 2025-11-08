@@ -1,0 +1,11 @@
+5 9 1
+a b c d e
+a -> b
+a -> d
+b <- c
+c <-> a
+b -> d
+d <- e
+c -> e
+e <-> a
+d -> c
