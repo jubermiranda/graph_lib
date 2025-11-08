@@ -1,6 +1,7 @@
 #include "graph.h"
 #include "components/edge.h"
 #include "components/vertice.h"
+#include <cstddef>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -66,6 +67,22 @@ GraphNoDir::GraphNoDir(const GrapgCreateInfo &info){
   // TODO: impl logic for weighted edges
 }
 
+bool GraphNoDir::v1_conn_v2(size_t v1_pos, size_t v2_pos) const{
+  size_t edg_len = this->edges.size();
+  for(auto e: this->edges){
+    if(
+        e->m_v1 == this->vertices[v1_pos] &&
+        e->m_v2 == this->vertices[v2_pos]
+    ) return true;
+    if(
+        e->m_v1 == this->vertices[v2_pos] &&
+        e->m_v2 == this->vertices[v1_pos]
+    ) return true;
+  }
+
+  return false;
+}
+
 
 // Grapg non directed
 
@@ -92,6 +109,28 @@ void GraphDir::add_edge(
 
 GraphDir::GraphDir(const GrapgCreateInfo &info){
   // TODO: impl logic for weighted edges
+}
+
+bool GraphDir::v1_conn_v2(size_t v1_pos, size_t v2_pos) const{
+  for(auto edge_ptr : this->edges){
+    auto *edge = dynamic_cast<EdgeDirect*>(edge_ptr);
+    if(!edge)
+      continue;
+
+    const bool is_v1_to_v2 =
+        edge->m_v1 == this->vertices[v1_pos] &&
+        edge->m_v2 == this->vertices[v2_pos] &&
+        edge->m_direction == en_GraphDirection::V1_TO_V2;
+
+    const bool is_v2_to_v1 =
+        edge->m_v1 == this->vertices[v2_pos] &&
+        edge->m_v2 == this->vertices[v1_pos] &&
+        edge->m_direction == en_GraphDirection::V2_TO_V1;
+
+    if(is_v1_to_v2 || is_v2_to_v1)
+      return true;
+  }
+  return false;
 }
 
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -30,6 +31,8 @@ public:
       en_GraphDirection direction
   ) = 0;
   virtual bool is_directed() const = 0;
+  virtual bool v1_conn_v2(size_t v1_pos, size_t v2_pos) const = 0;
+
   Vertice *find_vertice(std::string name);
 
   std::vector<Vertice*> vertices;
@@ -53,8 +56,8 @@ public:
       std::string v2,
       en_GraphDirection direction = en_GraphDirection::UNDIRECTED
   ) override;
-
   bool is_directed() const override { return false; }
+  bool v1_conn_v2(size_t v1_pos, size_t v2_pos) const override;
 
 private:
   GraphNoDir(const GrapgCreateInfo &info);
@@ -74,8 +77,8 @@ public:
       std::string v2,
       en_GraphDirection direction
   ) override;
-
   bool is_directed() const override { return true; }
+  bool v1_conn_v2(size_t v1_pos, size_t v2_pos) const override;
 
 private:
   GraphDir(const GrapgCreateInfo &info);
