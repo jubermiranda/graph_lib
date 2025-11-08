@@ -34,6 +34,7 @@ public:
   virtual bool v1_conn_v2(size_t v1_pos, size_t v2_pos) const = 0;
 
   Vertice *find_vertice(std::string name);
+  int vertice_pos(const Vertice *vert) const;
 
   std::vector<Vertice*> vertices;
   std::vector<Edge *> edges;

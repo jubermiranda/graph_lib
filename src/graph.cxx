@@ -41,6 +41,18 @@ Vertice *GraphBase::find_vertice(std::string name){
   return nullptr;
 }
 
+int GraphBase::vertice_pos(const Vertice *vert) const{
+  if(!vert)
+    return -1;
+
+  size_t order = this->vertices.size();
+  for(size_t i = 0; i < order; ++i){
+    if(this->vertices[i] == vert)
+      return static_cast<int>(i);
+  }
+  return -1;
+}
+
 // Grapg non directed
 
 void GraphNoDir::add_edge(

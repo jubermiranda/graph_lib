@@ -4,6 +4,7 @@ include(GoogleTest)
 add_executable(test_${PROJECT_NAME}
   utils/loader/test_graph_loader.cxx
   components/test_matrix_adjacency.cxx
+  components/test_matrix_incidence.cxx
 )
 
 target_link_libraries(test_${PROJECT_NAME}
