@@ -17,76 +17,70 @@ const string valid_undirected_file_in =
     (test_data_dir / "valid_input_graph_undirected.txt").string();
 } // namespace
 
-class GraphLoaderTestFixture : public ::testing::Test {
-protected:
-  void SetUp() override {
-    loader_directed.reload_from_file(valid_directed_file_in);
-    loader_undirected.reload_from_file(valid_undirected_file_in);
+TEST(GraphLoaderLoadTest, LoadNonDirected) {
+  graph_lib::GraphLoader loader;
+  ASSERT_NO_THROW(loader.reload_from_file(valid_undirected_file_in));
+
+  auto *graph = loader.graph();
+  ASSERT_NE(graph, nullptr);
+  EXPECT_FALSE(graph->is_directed());
+
+  const std::vector<string> expected_vertices = {"a", "b", "c", "d"};
+  ASSERT_EQ(graph->vertices.size(), expected_vertices.size());
+  for (size_t i = 0; i < expected_vertices.size(); ++i) {
+    ASSERT_NE(graph->vertices[i], nullptr);
+    EXPECT_EQ(graph->vertices[i]->name, expected_vertices[i]);
   }
 
-  void TearDown() override {}
-
-  graph_lib::GraphLoader loader_directed;
-  graph_lib::GraphLoader loader_undirected;
-};
-
-TEST_F(GraphLoaderTestFixture, DirectedLoadWorks) {
-  auto *graph = loader_directed.graph();
-  ASSERT_NE(graph, nullptr);
-  ASSERT_EQ(graph->vertices.size(), 3u);
-  ASSERT_EQ(graph->edges.size(), 3u);
-
-  EXPECT_EQ(graph->vertices[0]->name, "s");
-  EXPECT_EQ(graph->vertices[1]->name, "t");
-  EXPECT_EQ(graph->vertices[2]->name, "u");
-
   const std::vector<std::pair<string, string>> expected_edges = {
-      {"s", "t"},
-      {"t", "u"},
-      {"u", "s"},
+      {"a", "b"},
+      {"b", "c"},
+      {"d", "a"},
   };
 
+  ASSERT_EQ(graph->edges.size(), expected_edges.size());
   for (size_t i = 0; i < expected_edges.size(); ++i) {
     auto *edge = graph->edges[i];
     ASSERT_NE(edge, nullptr);
-    EXPECT_EQ(edge->v1->name, expected_edges[i].first);
-    EXPECT_EQ(edge->v2->name, expected_edges[i].second);
-    EXPECT_EQ(dynamic_cast<graph_lib::EdgeDirect *>(edge), nullptr);
+    EXPECT_EQ(edge->m_v1->name, expected_edges[i].first);
+    EXPECT_EQ(edge->m_v2->name, expected_edges[i].second);
   }
 }
 
-TEST_F(GraphLoaderTestFixture, UndirectedLoadWorks) {
-  auto *graph = loader_undirected.graph();
-  ASSERT_NE(graph, nullptr);
-  ASSERT_EQ(graph->vertices.size(), 4u);
-  ASSERT_EQ(graph->edges.size(), 4u);
+TEST(GraphLoaderLoadTest, LoadDirected) {
+  graph_lib::GraphLoader loader;
+  ASSERT_NO_THROW(loader.reload_from_file(valid_directed_file_in));
 
-  const std::vector<string> expected_vertices = {"a", "b", "c", "d"};
+  auto *graph = loader.graph();
+  ASSERT_NE(graph, nullptr);
+  EXPECT_TRUE(graph->is_directed());
+
+  const std::vector<string> expected_vertices = {"s", "t", "u"};
+  ASSERT_EQ(graph->vertices.size(), expected_vertices.size());
   for (size_t i = 0; i < expected_vertices.size(); ++i) {
     ASSERT_NE(graph->vertices[i], nullptr);
     EXPECT_EQ(graph->vertices[i]->name, expected_vertices[i]);
   }
 
   struct EdgeExpectation {
-    string v1;
-    string v2;
-    bool is_v1_to_v2;
+    string from;
+    string to;
+    graph_lib::en_GraphDirection direction;
   };
 
   const std::vector<EdgeExpectation> expected_edges = {
-      {"a", "b", true},  // b -> a due to leading '<'
-      {"a", "b", false}, // a -> b due to trailing '>'
-      {"b", "c", false},
-      {"d", "a", true},
+      {"s", "t", graph_lib::en_GraphDirection::V1_TO_V2},
+      {"t", "u", graph_lib::en_GraphDirection::V1_TO_V2},
+      {"u", "s", graph_lib::en_GraphDirection::V1_TO_V2},
   };
 
+  ASSERT_EQ(graph->edges.size(), expected_edges.size());
   for (size_t i = 0; i < expected_edges.size(); ++i) {
-    auto *edge = graph->edges[i];
-    auto *directional_edge = dynamic_cast<graph_lib::EdgeDirect *>(edge);
-    ASSERT_NE(directional_edge, nullptr);
+    auto *edge_direct = dynamic_cast<graph_lib::EdgeDirect *>(graph->edges[i]);
+    ASSERT_NE(edge_direct, nullptr);
 
-    EXPECT_EQ(directional_edge->v1->name, expected_edges[i].v1);
-    EXPECT_EQ(directional_edge->v2->name, expected_edges[i].v2);
-    EXPECT_EQ(directional_edge->is_v1_to_v2, expected_edges[i].is_v1_to_v2);
+    EXPECT_EQ(edge_direct->m_v1->name, expected_edges[i].from);
+    EXPECT_EQ(edge_direct->m_v2->name, expected_edges[i].to);
+    EXPECT_EQ(edge_direct->m_direction, expected_edges[i].direction);
   }
 }

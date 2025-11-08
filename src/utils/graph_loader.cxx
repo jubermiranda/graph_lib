@@ -11,6 +11,7 @@
 
 #include "components/edge.h"
 #include "components/vertice.h"
+#include "graph.h"
 
 namespace graph_lib {
 
@@ -21,16 +22,13 @@ GraphLoader::~GraphLoader()
 
 GraphLoader::GraphLoader() : m_graph(nullptr) {}
 
-GraphLoader::GraphLoader(const GraphLoader &other)
-{
-  *m_graph = *(other.m_graph);
-}
-
 GraphLoader::GraphLoader(std::string file_path)
 {
   reload_from_file(file_path);
 }
 
+// TODO: make load in a copy graph, and in the end set it
+// so in case of error, dont change crr state of m_graph
 void GraphLoader::reload_from_file(std::string file_path)
 {
   size_t vertice_len;
@@ -43,7 +41,6 @@ void GraphLoader::reload_from_file(std::string file_path)
   }
 
   try {
-
     load_header(
         file,
         &vertice_len,
@@ -51,20 +48,20 @@ void GraphLoader::reload_from_file(std::string file_path)
         &is_directed
     );
 
-    auto vertices = make_vertices(
+    this->clear();
+    if(is_directed)
+      this->m_graph = new GraphDir();
+    else
+      this->m_graph = new GraphNoDir();
+
+    make_vertices(
         file,
         vertice_len
     );
-    auto edges = make_edges(
+    make_edges(
         file,
-        edge_len,
-        vertices,
-        is_directed
+        edge_len
     );
-    this->clear();
-    this->m_graph = new Graph;
-    this->m_graph->edges = edges;
-    this->m_graph->vertices = vertices;
 
   } catch (std::runtime_error &e){
     std::cerr
@@ -79,7 +76,7 @@ void GraphLoader::reload_from_stdin()
   throw std::runtime_error("not impl");
 }
 
-Graph *GraphLoader::graph()
+GraphBase *GraphLoader::graph()
 {
   return this->m_graph;
 }
@@ -111,32 +108,25 @@ void GraphLoader::load_header(
     throw std::runtime_error("extra values in header line");
 }
 
-std::vector<Vertice*> GraphLoader::make_vertices(
+void GraphLoader::make_vertices(
     std::istream &in,
     size_t vertice_amount
 ){
-  std::vector<Vertice*> results;
-
   std::string v_name;
+
   for(int i = 0; i < vertice_amount; i++){
     in >> v_name;
-    results.push_back(
-      create_vertice(v_name)
-    );
+    this->m_graph->add_vertice({
+        v_name, nullptr
+    });
   }
   validate_end_line(in);
-
-  return results;
 }
 
-std::vector<Edge*> GraphLoader::make_edges(
+void GraphLoader::make_edges(
     std::istream &in,
-    size_t edges_amount,
-    std::vector<Vertice*>& vertices,
-    bool is_directed
+    size_t edges_amount
 ){
-  std::vector<Edge*> results;
-
   std::string v1;
   std::string v2;
   std::string connection;
@@ -144,62 +134,59 @@ std::vector<Edge*> GraphLoader::make_edges(
   for(int i = 0; i < edges_amount; i++){
     if(!(in >> v1 >> connection >> v2))
       throw std::runtime_error("invalid edge format");
-    Vertice *v1_ptr = nullptr;
-    Vertice *v2_ptr = nullptr;
-    for(int i = 0; i < vertices.size(); i++){
-      if(vertices[i]->name == v1)
-        v1_ptr = vertices[i];
-      if(vertices[i]->name == v2)
-        v2_ptr = vertices[i];
 
-      if(v1_ptr != nullptr && v2_ptr != nullptr)
-        break;
-    }
-    if(v1_ptr == nullptr)
-      throw std::runtime_error("unknow vertice: " + v1);
-    if(v2_ptr == nullptr)
-      throw std::runtime_error("unknow vertice: " + v2);
+    try {
+      validate_connection(connection);
 
-    if(is_directed){
+      if(!(this->m_graph->is_directed())){
+        // Non directed
+        ((GraphNoDir*)this->m_graph)->add_edge(v1, v2);
 
-      if(connection == "-"){
-        Edge edg;
-        edg.v1 = v1_ptr;
-        edg.v2 = v2_ptr;
-        results.push_back(new Edge(edg));
-        continue;
       } else {
-        throw std::runtime_error("invalid connection: " + connection);
+        // Directed
+        if(connection[0] == '<'){
+          en_GraphDirection direction = en_GraphDirection::V2_TO_V1;
+          this->m_graph->add_edge(v1, v2, direction);
+        }
+        if (connection[connection.size()-1] == '>'){
+          en_GraphDirection direction = en_GraphDirection::V1_TO_V2;
+          this->m_graph->add_edge(v1, v2, direction);
+        }
       }
-
-    } else {
-      if(
-          connection != "<-" &&
-          connection != "->" &&
-          connection != "<->"
-      ) {
-        throw std::runtime_error("invalid connection: " + connection);
-      }
-
-      EdgeDirect edg;
-      edg.v1 = v1_ptr;
-      edg.v2 = v2_ptr;
-
-      if(connection[0] == '<'){
-        edg.is_v1_to_v2 = true;
-        results.push_back(new EdgeDirect(edg));
-      }
-      if (connection[connection.size()-1] == '>'){
-        edg.is_v1_to_v2 = false;
-        results.push_back(new EdgeDirect(edg));
-      }
+    } catch (std::runtime_error &e){
+      std::cerr << "[ERR loading edges]: " << e.what() << std::endl;
     }
-
     validate_end_line(in);
   }
-
-  return results;
 }
+
+void GraphLoader::clear(){
+  if(this->m_graph)
+    delete this->m_graph;
+}
+
+void GraphLoader::validate_connection(std::string con){
+  if(this->m_graph->is_directed()){
+
+    if(
+        con != "<-" &&
+        con != "->" &&
+        con != "<->"
+    ){
+      throw std::runtime_error("invalid connection: " + con);
+    }
+
+  } else {
+
+    if(con != "-"){
+      throw std::runtime_error("invalid connection: " + con);
+    }
+
+  }
+}
+
+
+// local functions
 
 bool validate_end_line(std::istream &in)
 {
@@ -211,26 +198,5 @@ bool validate_end_line(std::istream &in)
   return (in.peek() == '\n');
 }
 
-Vertice* GraphLoader::create_vertice(std::string name)
-{
-  return new Vertice {name};
-}
-
-void GraphLoader::clear()
-{
-  if(!(this->m_graph))
-    return;
-
-  for(auto v: this->m_graph->vertices){
-    if(v)
-      delete v;
-  }
-  for(auto e: this->m_graph->edges){
-    if(e)
-      delete e;
-  }
-
-  delete this->m_graph;
-}
-
 } // namespace graph_lib
+

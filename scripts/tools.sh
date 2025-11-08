@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Helper CLI to manage CMake presets for this project.
-# Usage: scripts/tools.sh [-t debug|test|release] <clean|build|remake|run|brun> [args...]
+# Usage: scripts/tools.sh [-t debug|test|release] <clean|build|remake|run|brun|full> [args...]
 
 set -euo pipefail
 
@@ -13,6 +13,7 @@ Usage: scripts/tools.sh [-t TYPE] ACTION [args]
     remake - clean + build
     run    - execute .build/tests/test_graph (extra args -> test binary)
     brun   - build, then run (extra args -> test binary)
+    full   - clean, build (fresh), then run (extra args -> test binary)
   -t TYPE: debug (default) | test | release
 USAGE
   exit 1
@@ -119,6 +120,11 @@ case "$ACTION" in
   brun)
     build
     "$0" -t "$TYPE" run "$@"
+    ;;
+  full)
+    clean
+    build
+    run_tests "$@"
     ;;
   *)
     usage

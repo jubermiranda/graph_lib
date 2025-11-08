@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <vector>
 
 #include "components/edge.h"
@@ -7,10 +8,77 @@
 
 namespace graph_lib {
 
-class Graph {
+typedef struct {
+  bool isDirected;
+  bool isWeighted;
+} GrapgCreateInfo;
+
+typedef struct {
+  std::string name;
+  void *data;
+} GraphData;
+
+
+class GraphBase {
 public:
+  virtual ~GraphBase();
+
+  virtual void add_vertice(const GraphData &data);
+  virtual void add_edge(
+      std::string v1,
+      std::string v2,
+      en_GraphDirection direction
+  ) = 0;
+  virtual bool is_directed() const = 0;
+  Vertice *find_vertice(std::string name);
+
   std::vector<Vertice*> vertices;
   std::vector<Edge *> edges;
+  bool m_has_self_loop = false;
+  bool m_has_paralel_edges = false;
+};
+
+
+class GraphNoDir : public GraphBase {
+public:
+  GraphNoDir(const GraphNoDir &other) = delete;
+  GraphNoDir() : GraphNoDir({
+      false,
+      false
+  }) {}
+  ~GraphNoDir() = default;
+
+  void add_edge(
+      std::string v1,
+      std::string v2,
+      en_GraphDirection direction = en_GraphDirection::UNDIRECTED
+  ) override;
+
+  bool is_directed() const override { return false; }
+
+private:
+  GraphNoDir(const GrapgCreateInfo &info);
+};
+
+class GraphDir : public GraphBase {
+public:
+  ~GraphDir() = default;
+  GraphDir(const GraphDir &other) = delete;
+  GraphDir() : GraphDir({
+      true,
+      false
+  }) {}
+
+  void add_edge(
+      std::string v1,
+      std::string v2,
+      en_GraphDirection direction
+  ) override;
+
+  bool is_directed() const override { return true; }
+
+private:
+  GraphDir(const GrapgCreateInfo &info);
 };
 
 }

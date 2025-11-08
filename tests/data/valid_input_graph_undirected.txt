@@ -1,5 +1,5 @@
 4 3 0
 a b c d
-a <-> b
-b -> c
-d <- a
+a - b
+b - c
+d - a
