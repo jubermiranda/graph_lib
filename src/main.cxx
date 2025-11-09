@@ -25,9 +25,7 @@ int main(int argc, char** argv)
       return 1;
     }
 
-    std::cout << "Graph:" << std::endl;
-    std::cout << "<not impl>" << std::endl;
-    std::cout << "---------" << std::endl;
+    std::cout << *g;
 
     AdjacencyMtr adj(g);
     std::cout << adj;
@@ -42,4 +40,3 @@ int main(int argc, char** argv)
 
   return 0;
 }
-

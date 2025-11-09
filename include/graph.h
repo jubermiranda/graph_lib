@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <string>
+#include <ostream>
 #include <vector>
 
 #include "components/edge.h"
@@ -33,6 +34,11 @@ public:
   virtual bool is_directed() const = 0;
   virtual bool v1_conn_v2(size_t v1_pos, size_t v2_pos) const = 0;
 
+  // Stream support: base declares the contract; derived classes implement.
+  virtual void print_vertices(std::ostream &os) const = 0;
+  virtual void print_edges(std::ostream &os) const = 0;
+  friend std::ostream& operator<<(std::ostream &os, const GraphBase &g);
+
   Vertice *find_vertice(std::string name);
   int vertice_pos(const Vertice *vert) const;
 
@@ -59,6 +65,8 @@ public:
   ) override;
   bool is_directed() const override { return false; }
   bool v1_conn_v2(size_t v1_pos, size_t v2_pos) const override;
+  void print_vertices(std::ostream &os) const override;
+  void print_edges(std::ostream &os) const override;
 
 private:
   GraphNoDir(const GrapgCreateInfo &info);
@@ -80,6 +88,8 @@ public:
   ) override;
   bool is_directed() const override { return true; }
   bool v1_conn_v2(size_t v1_pos, size_t v2_pos) const override;
+  void print_vertices(std::ostream &os) const override;
+  void print_edges(std::ostream &os) const override;
 
 private:
   GraphDir(const GrapgCreateInfo &info);
